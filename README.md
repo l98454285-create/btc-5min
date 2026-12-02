@@ -33,3 +33,21 @@ From 4:00 to 1:00 left, no signal gave a significant win-rate gain. The signals 
 - Polymarket odds
 
 The real gains are in the last 30 s. This is not financial advice.
+
+## v4: research on the call with 4:00 left
+
+v4 is a research update. Nothing tested beat the live model when 4 minutes are left. The model is still v3.
+
+- **Final check:** an untouched final period of 2,875 rounds (Nov 21 → Dec 1), checked once.
+  - Live model: 69.0% (95% CI 67.3–70.7%).
+  - Best research model: 69.1%.
+  - That difference is too small to matter.
+- **Data tested:** 267k rounds rebuilt from exchange prices, plus 17k real rounds.
+- **Signals tested:**
+  - Binance perpetual futures: perp vs spot price gap, buy/sell pressure, open interest, long/short ratios, order-book depth
+  - ETH and SOL lead over BTC
+  - momentum and trend
+  - path in the first minute
+- **What would be needed for 71%:** a signal with about 0.27 correlation to the next 4-minute move. The best combination found had about 0.05.
+
+New in the app: each scan now shows a track record. It says how often calls at that time left and confidence won in testing.
