@@ -51,3 +51,22 @@ v4 is a research update. Nothing tested beat the live model when 4 minutes are l
 - **What would be needed for 71%:** a signal with about 0.27 correlation to the next 4-minute move. The best combination found had about 0.05.
 
 New in the app: each scan now shows a track record. It says how often calls at that time left and confidence won in testing.
+
+## v5: NO TRADE cutoff + live record
+
+The pick model is unchanged (v3). v5 adds tools so you can raise the win rate by only taking higher-confidence calls, and can watch the live record.
+
+- **NO TRADE cutoff:** 60% (default), 65%, 70%, 75% or 80%. Saved in the browser. Below the selected confidence, the scan shows NO TRADE.
+- **Backtest numbers next to the selector** (same 8,064-round walk-forward test, Nov 3 → Dec 1). At 4:00 left:
+
+| Cutoff | Win rate | Share of rounds traded |
+|---|---|---|
+| 60% (default) | 75.2% | 68.8% (~69%) |
+| 65% | 78.8% | 54.3% |
+| 70% | 81.5% | 42.3% (~42%) |
+| 75% | 84.0% | 30.6% |
+| 80% | 86.4% | 21.3% (~21%) |
+
+- **Live record:** each round, the model’s call is saved automatically at about 4:00 left (and your latest manual SCAN). Graded against Polymarket’s result when it arrives, or provisionally against the estimated close. NO TRADE rounds are skipped and left out of the cutoff win rate. Reloading mid-round does not overwrite a call already saved. Last 20 rounds are shown as W / L / S.
+
+This is not financial advice.

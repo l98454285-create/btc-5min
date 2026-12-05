@@ -110,6 +110,19 @@ label.chk{display:inline-flex;gap:6px;align-items:center;color:var(--mut);font-s
 input[type=number]{width:84px}
 input[type=range]{accent-color:var(--blue)}
 .hist{max-height:340px;overflow:auto}
+.wl{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.wl i{min-width:22px;height:22px;padding:0 5px;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:800;font-style:normal;line-height:1}
+.wl i.w{background:rgba(22,199,132,.2);color:var(--up)}
+.wl i.l{background:rgba(234,57,67,.18);color:var(--down)}
+.wl i.s{background:#1a2132;color:var(--mut)}
+.wl i.pend{border:1px dashed var(--line);color:var(--mut)}
+.wl i.prov{outline:1px dashed rgba(245,166,35,.7)}
+.cutrow{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-top:10px}
+.cutlvls{font-size:12px;color:var(--mut);line-height:1.55;flex:1;min-width:200px}
+.cutlvls b.on{color:var(--txt);background:rgba(76,141,255,.16);border:1px solid rgba(76,141,255,.4);border-radius:6px;padding:1px 5px}
+.tallybox{display:flex;flex-wrap:wrap;gap:16px 24px;margin-bottom:8px}
+.tallybox .acc{font-size:26px;font-weight:800}
+
 .res{font-weight:700;padding:1px 7px;border-radius:5px;font-size:11.5px}
 .res.hit{background:rgba(22,199,132,.18);color:var(--up)} .res.miss{background:rgba(234,57,67,.18);color:var(--down)} .res.pend{background:#222a3d;color:var(--mut)}
 .acc{font-size:26px;font-weight:800}
@@ -166,12 +179,36 @@ input[type=range]{accent-color:var(--blue)}
       </div>
     </section>
 
-    <section style="--o:8" class="card">
+    <section style="--o:8" class="card" id="tallyCard">
+      <h3><span>Live record</span><button class="small" id="clearTally">Reset record</button></h3>
+      <div class="tallybox">
+        <div>
+          <div class="mut" style="font-size:11px">4:00 CALLS (ALL)</div>
+          <div class="acc mono" id="tallyAll">—</div>
+          <div class="mut" id="tallyAllN" style="font-size:12px"></div>
+        </div>
+        <div>
+          <div class="mut" style="font-size:11px" id="tallyCutLbl">AT YOUR CUTOFF</div>
+          <div class="acc mono" id="tallyCut">—</div>
+          <div class="mut" id="tallyCutN" style="font-size:12px"></div>
+        </div>
+        <div>
+          <div class="mut" style="font-size:11px">MANUAL SCANS (AT CUTOFF)</div>
+          <div class="acc mono" id="tallyScan">—</div>
+          <div class="mut" id="tallyScanN" style="font-size:12px"></div>
+        </div>
+      </div>
+      <div class="mut" style="font-size:11px;letter-spacing:.6px;text-transform:uppercase">Last 20 rounds · 4:00 call (W / L / skip)</div>
+      <div class="wl" id="tallyStrip"></div>
+      <div class="mut" style="font-size:12px;margin-top:8px">Each round the model’s call is saved automatically at about 4:00 left (and your latest manual SCAN, if any). Graded against Polymarket’s result when it arrives; a dotted outline means a provisional grade from the estimated close. NO TRADE (below your cutoff) is a skip and is left out of the win rate. Reloading mid-round will not overwrite a call already saved.</div>
+    </section>
+
+    <section style="--o:9" class="card">
       <h3><span>Recent rounds — Polymarket results</span><span class="mut" style="text-transform:none;letter-spacing:0">oldest → newest</span></h3>
       <div class="rounds" id="rounds"></div>
     </section>
 
-    <section style="--o:9" class="card">
+    <section style="--o:10" class="card">
       <h3><span>Scan history &amp; accuracy</span><button class="small" id="clearHist">Clear</button></h3>
       <div class="row" style="margin-bottom:10px;gap:22px">
         <div><div class="mut" style="font-size:11px">ALL SCANS</div><div class="acc mono" id="accAll">—</div><div class="mut" id="accAllN" style="font-size:12px"></div></div>
@@ -227,6 +264,17 @@ input[type=range]{accent-color:var(--blue)}
         <label class="chk"><input type="checkbox" id="sndChk"> 🔔 sound</label>
         <label class="chk"><input type="checkbox" id="notChk"> notify</label>
       </div>
+      <div class="cutrow">
+        <label class="mut" style="font-size:12.5px">NO TRADE below
+          <select id="cutSel">
+            <option value="0.60" selected>60% (default)</option>
+            <option value="0.65">65%</option>
+            <option value="0.70">70%</option>
+            <option value="0.75">75%</option>
+            <option value="0.80">80%</option>
+          </select></label>
+        <div class="cutlvls" id="cutHint">Walk-forward win rates for this cutoff appear here once the clock is live.</div>
+      </div>
       <div id="scanOut"><div class="mut" style="padding:8px 0">Press SCAN (or turn on auto-scan) for a call, the time left, confidence and a full factor breakdown.</div></div>
     </section>
 
@@ -250,7 +298,7 @@ input[type=range]{accent-color:var(--blue)}
       <div class="mut" style="font-size:12px;margin-top:8px">Prices auto-fill from Polymarket’s live order book (best ask) — type to override. EV = win prob − price − taker fee (0.05·p·(1−p)), per $1-payout share. “Trust” shrinks the model toward 50/50.</div>
     </section>
 
-    <section style="--o:10" class="card">
+    <section style="--o:11" class="card">
       <h3><span>Backtest (real Polymarket rounds)</span></h3>
       <div id="btOut" class="mut">—</div>
     </section>
@@ -339,7 +387,7 @@ input[type=range]{accent-color:var(--blue)}
   root.BTCModel=api; if(typeof module!=='undefined') module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
-<script>window.__BACKTEST__={"version": 4, "generated": "2026-12-02T02:59:12.765726Z", "trainRounds": 9148, "testRounds": 8064, "trainFrom": 1790994900, "testFrom": 1793748900, "testTo": 1796169300, "params": {"kSig": 1.0, "wFast": 0.75, "nu": 1000, "basisSd": 2.5, "bMom": 0, "bFlow": 0, "aModel": 1, "bMkt": 0}, "v3": {"lag": 3, "beta": 0.4, "fromT": 210}, "useMarketBlend": false, "noTrade": 0.6, "byTime": {"10": {"v2": {"acc": 98.38, "accCI": [98.1, 98.6], "trade": 98.76, "tradeCI": [98.5, 99.0], "cov": 99.3, "nTrade": 8005, "brier": 0.0116, "ll": 0.0408, "thr": {"0.6": {"win": 98.8, "cov": 99.3}, "0.7": {"win": 99.0, "cov": 98.5}, "0.8": {"win": 99.3, "cov": 97.7}, "0.9": {"win": 99.6, "cov": 96.4}}}, "v3": {"acc": 99.05, "accCI": [98.8, 99.2], "trade": 99.24, "tradeCI": [99.0, 99.4], "cov": 99.3, "nTrade": 8009, "brier": 0.0076, "ll": 0.0255, "thr": {"0.6": {"win": 99.2, "cov": 99.3}, "0.7": {"win": 99.6, "cov": 98.4}, "0.8": {"win": 99.7, "cov": 97.4}, "0.9": {"win": 99.9, "cov": 96.0}}}, "n": 8064, "flipsWon": 73, "flipsLost": 19, "diff": 0.67, "diffCI": [0.44, 0.9], "trainAcc": {"v2": 97.79, "v3": 98.16}}, "30": {"v2": {"acc": 97.3, "accCI": [96.9, 97.6], "trade": 98.08, "tradeCI": [97.8, 98.4], "cov": 98.0, "nTrade": 7905, "brier": 0.0193, "ll": 0.0632, "thr": {"0.6": {"win": 98.1, "cov": 98.0}, "0.7": {"win": 98.8, "cov": 96.2}, "0.8": {"win": 99.2, "cov": 94.2}, "0.9": {"win": 99.7, "cov": 90.7}}}, "v3": {"acc": 97.64, "accCI": [97.3, 98.0], "trade": 98.31, "tradeCI": [98.0, 98.6], "cov": 98.2, "nTrade": 7922, "brier": 0.0179, "ll": 0.0589, "thr": {"0.6": {"win": 98.3, "cov": 98.2}, "0.7": {"win": 98.8, "cov": 96.3}, "0.8": {"win": 99.3, "cov": 94.2}, "0.9": {"win": 99.7, "cov": 90.8}}}, "n": 8064, "flipsWon": 51, "flipsLost": 23, "diff": 0.35, "diffCI": [0.14, 0.56], "trainAcc": {"v2": 96.74, "v3": 96.99}}, "60": {"v2": {"acc": 92.13, "accCI": [91.5, 92.7], "trade": 94.12, "tradeCI": [93.6, 94.6], "cov": 94.6, "nTrade": 7631, "brier": 0.0558, "ll": 0.1799, "thr": {"0.6": {"win": 94.1, "cov": 94.6}, "0.7": {"win": 95.6, "cov": 89.6}, "0.8": {"win": 97.5, "cov": 83.0}, "0.9": {"win": 98.7, "cov": 74.5}}}, "v3": {"acc": 92.13, "accCI": [91.5, 92.7], "trade": 94.23, "tradeCI": [93.7, 94.7], "cov": 94.6, "nTrade": 7631, "brier": 0.0557, "ll": 0.1793, "thr": {"0.6": {"win": 94.2, "cov": 94.6}, "0.7": {"win": 95.8, "cov": 89.1}, "0.8": {"win": 97.7, "cov": 82.5}, "0.9": {"win": 98.9, "cov": 73.6}}}, "n": 8064, "flipsWon": 34, "flipsLost": 34, "diff": 0.0, "diffCI": [-0.2, 0.2], "trainAcc": {"v2": 91.89, "v3": 92.17}}, "120": {"v2": {"acc": 83.93, "accCI": [83.1, 84.7], "trade": 87.37, "tradeCI": [86.6, 88.1], "cov": 88.5, "nTrade": 7139, "brier": 0.1144, "ll": 0.3603, "thr": {"0.6": {"win": 87.4, "cov": 88.5}, "0.7": {"win": 90.3, "cov": 76.5}, "0.8": {"win": 93.9, "cov": 63.5}, "0.9": {"win": 96.6, "cov": 47.3}}}, "v3": {"acc": 83.99, "accCI": [83.2, 84.8], "trade": 87.53, "tradeCI": [86.7, 88.3], "cov": 87.7, "nTrade": 7071, "brier": 0.1147, "ll": 0.3601, "thr": {"0.6": {"win": 87.5, "cov": 87.7}, "0.7": {"win": 90.8, "cov": 74.7}, "0.8": {"win": 94.4, "cov": 60.7}, "0.9": {"win": 97.1, "cov": 43.6}}}, "n": 8064, "flipsWon": 45, "flipsLost": 40, "diff": 0.06, "diffCI": [-0.16, 0.29], "trainAcc": {"v2": 82.51, "v3": 82.75}}, "180": {"v2": {"acc": 77.08, "accCI": [76.2, 78.0], "trade": 81.57, "tradeCI": [80.6, 82.5], "cov": 82.3, "nTrade": 6640, "brier": 0.1575, "ll": 0.4798, "thr": {"0.6": {"win": 81.6, "cov": 82.3}, "0.7": {"win": 85.8, "cov": 64.6}, "0.8": {"win": 90.2, "cov": 46.7}, "0.9": {"win": 93.6, "cov": 27.5}}}, "v3": {"acc": 76.93, "accCI": [76.0, 77.8], "trade": 81.89, "tradeCI": [80.9, 82.8], "cov": 80.4, "nTrade": 6487, "brier": 0.1575, "ll": 0.4789, "thr": {"0.6": {"win": 81.9, "cov": 80.4}, "0.7": {"win": 86.5, "cov": 61.3}, "0.8": {"win": 91.0, "cov": 42.9}, "0.9": {"win": 94.6, "cov": 23.3}}}, "n": 8064, "flipsWon": 51, "flipsLost": 63, "diff": -0.15, "diffCI": [-0.41, 0.11], "trainAcc": {"v2": 75.58, "v3": 75.81}}, "240": {"v2": {"acc": 69.38, "accCI": [68.4, 70.4], "trade": 74.68, "tradeCI": [73.5, 75.8], "cov": 71.7, "nTrade": 5778, "brier": 0.1991, "ll": 0.5822, "thr": {"0.6": {"win": 74.7, "cov": 71.7}, "0.7": {"win": 80.1, "cov": 46.6}, "0.8": {"win": 85.2, "cov": 25.3}, "0.9": {"win": 91.8, "cov": 9.2}}}, "v3": {"acc": 69.38, "accCI": [68.4, 70.4], "trade": 75.2, "tradeCI": [74.0, 76.3], "cov": 68.8, "nTrade": 5548, "brier": 0.1989, "ll": 0.581, "thr": {"0.6": {"win": 75.2, "cov": 68.8}, "0.7": {"win": 81.5, "cov": 42.3}, "0.8": {"win": 86.4, "cov": 21.3}, "0.9": {"win": 92.6, "cov": 6.7}}}, "n": 8064, "flipsWon": 0, "flipsLost": 0, "diff": 0.0, "diffCI": [0.0, 0.0], "trainAcc": {"v2": 68.73, "v3": 68.73}}}, "note": "Honest summary: from 4:00 to 1:00 left, v3 and v2 make the same call almost every round. 30+ extra signals (momentum at 10 s\u20131 h, VWAP/EMA trend, volatility regime, taker flow, previous-round streaks, path through the target, time of day, Polymarket odds) gave no out-of-sample win-rate gain, and extra NO-TRADE filters did worse than simply requiring higher confidence. The real gains are in the last 30 s, from modelling Chainlink\u2019s ~3 s lag and basis drift. Win rate rises mainly by scanning later; see the confidence table for the trade-off.", "lookup": {"10": [{"lo": 0.5, "hi": 0.55, "n": 20, "win": 80.0}, {"lo": 0.55, "hi": 0.6, "n": 35, "win": 65.7}, {"lo": 0.6, "hi": 0.65, "n": 36, "win": 63.9}, {"lo": 0.65, "hi": 0.7, "n": 35, "win": 62.9}, {"lo": 0.7, "hi": 0.8, "n": 82, "win": 81.7}, {"lo": 0.8, "hi": 0.9, "n": 112, "win": 92.0}, {"lo": 0.9, "hi": 0.95, "n": 90, "win": 92.2}, {"lo": 0.95, "hi": 1, "n": 7654, "win": 99.9}], "30": [{"lo": 0.5, "hi": 0.55, "n": 79, "win": 59.5}, {"lo": 0.55, "hi": 0.6, "n": 63, "win": 61.9}, {"lo": 0.6, "hi": 0.65, "n": 75, "win": 72.0}, {"lo": 0.65, "hi": 0.7, "n": 85, "win": 74.1}, {"lo": 0.7, "hi": 0.8, "n": 167, "win": 76.6}, {"lo": 0.8, "hi": 0.9, "n": 273, "win": 87.9}, {"lo": 0.9, "hi": 0.95, "n": 206, "win": 95.6}, {"lo": 0.95, "hi": 1, "n": 7116, "win": 99.9}], "60": [{"lo": 0.5, "hi": 0.55, "n": 218, "win": 51.8}, {"lo": 0.55, "hi": 0.6, "n": 215, "win": 58.1}, {"lo": 0.6, "hi": 0.65, "n": 202, "win": 67.8}, {"lo": 0.65, "hi": 0.7, "n": 240, "win": 68.8}, {"lo": 0.7, "hi": 0.8, "n": 539, "win": 72.9}, {"lo": 0.8, "hi": 0.9, "n": 711, "win": 87.6}, {"lo": 0.9, "hi": 0.95, "n": 570, "win": 94.0}, {"lo": 0.95, "hi": 1, "n": 5369, "win": 99.4}], "120": [{"lo": 0.5, "hi": 0.55, "n": 519, "win": 56.8}, {"lo": 0.55, "hi": 0.6, "n": 474, "win": 61.0}, {"lo": 0.6, "hi": 0.65, "n": 491, "win": 65.8}, {"lo": 0.65, "hi": 0.7, "n": 560, "win": 71.8}, {"lo": 0.7, "hi": 0.8, "n": 1128, "win": 75.1}, {"lo": 0.8, "hi": 0.9, "n": 1376, "win": 87.4}, {"lo": 0.9, "hi": 0.95, "n": 917, "win": 94.0}, {"lo": 0.95, "hi": 1, "n": 2599, "win": 98.2}], "180": [{"lo": 0.5, "hi": 0.55, "n": 800, "win": 52.5}, {"lo": 0.55, "hi": 0.6, "n": 777, "win": 60.7}, {"lo": 0.6, "hi": 0.65, "n": 750, "win": 67.1}, {"lo": 0.65, "hi": 0.7, "n": 792, "win": 67.0}, {"lo": 0.7, "hi": 0.8, "n": 1486, "win": 76.0}, {"lo": 0.8, "hi": 0.9, "n": 1581, "win": 86.8}, {"lo": 0.9, "hi": 0.95, "n": 785, "win": 91.1}, {"lo": 0.95, "hi": 1, "n": 1093, "win": 97.2}], "240": [{"lo": 0.5, "hi": 0.55, "n": 1368, "win": 55.2}, {"lo": 0.55, "hi": 0.6, "n": 1148, "win": 58.2}, {"lo": 0.6, "hi": 0.65, "n": 1168, "win": 61.7}, {"lo": 0.65, "hi": 0.7, "n": 970, "win": 69.4}, {"lo": 0.7, "hi": 0.8, "n": 1692, "win": 76.5}, {"lo": 0.8, "hi": 0.9, "n": 1176, "win": 83.5}, {"lo": 0.9, "hi": 0.95, "n": 311, "win": 89.7}, {"lo": 0.95, "hi": 1, "n": 231, "win": 96.5}]}, "deep": {"holdout": {"n": 2875, "frm": 1795305300, "to": 1796169000, "v3": {"n": 2875, "acc": 69.04, "ci": [67.3, 70.7], "trade": 74.67, "cov": 69.1}, "best": {"n": 2875, "acc": 69.11, "ci": [67.4, 70.8], "trade": 74.31, "cov": 72.7}, "flips": [44, 42]}, "walk": {"n": 8035, "v3": 69.14, "best": 68.91, "drift": 69.22}, "pseudo": 267459, "tested": ["Binance perp: perp\u2212spot basis & its change, perp taker flow (1\u201315 min), perp/spot volume", "Open interest change, top-trader & global long/short ratios (taker ratio leaked future data in the raw file \u2014 removed)", "Futures order-book depth imbalance at \u00b10.2/1/2/5%", "ETH & SOL moves and their lead over BTC (10 s\u20135 min)", "BTC momentum 10 s\u20131 h, VWAP/EMA trend, volatility regime, trade intensity, taker flow", "Path in the first minute (high/low vs target, time above), target vs pre-round price, time of day"], "ceiling": [[0, 0], [0.05, 0.14], [0.1, 0.35], [0.15, 0.55], [0.2, 1.2], [0.3, 2.4]], "bestCorr": 0.05}};</script>
+<script>window.__BACKTEST__={"version": 5, "generated": "2026-12-02T02:59:12.765726Z", "trainRounds": 9148, "testRounds": 8064, "trainFrom": 1790994900, "testFrom": 1793748900, "testTo": 1796169300, "params": {"kSig": 1.0, "wFast": 0.75, "nu": 1000, "basisSd": 2.5, "bMom": 0, "bFlow": 0, "aModel": 1, "bMkt": 0}, "v3": {"lag": 3, "beta": 0.4, "fromT": 210}, "useMarketBlend": false, "noTrade": 0.6, "byTime": {"10": {"v2": {"acc": 98.38, "accCI": [98.1, 98.6], "trade": 98.76, "tradeCI": [98.5, 99.0], "cov": 99.3, "nTrade": 8005, "brier": 0.0116, "ll": 0.0408, "thr": {"0.6": {"win": 98.8, "cov": 99.3}, "0.7": {"win": 99.0, "cov": 98.5}, "0.8": {"win": 99.3, "cov": 97.7}, "0.9": {"win": 99.6, "cov": 96.4}}}, "v3": {"acc": 99.05, "accCI": [98.8, 99.2], "trade": 99.24, "tradeCI": [99.0, 99.4], "cov": 99.3, "nTrade": 8009, "brier": 0.0076, "ll": 0.0255, "thr": {"0.6": {"win": 99.2, "cov": 99.3}, "0.7": {"win": 99.6, "cov": 98.4}, "0.8": {"win": 99.7, "cov": 97.4}, "0.9": {"win": 99.9, "cov": 96.0}, "0.60": {"win": 99.2, "cov": 99.3}, "0.65": {"win": 99.4, "cov": 98.9}, "0.70": {"win": 99.6, "cov": 98.4}, "0.75": {"win": 99.7, "cov": 98.0}, "0.80": {"win": 99.7, "cov": 97.4}}}, "n": 8064, "flipsWon": 73, "flipsLost": 19, "diff": 0.67, "diffCI": [0.44, 0.9], "trainAcc": {"v2": 97.79, "v3": 98.16}}, "30": {"v2": {"acc": 97.3, "accCI": [96.9, 97.6], "trade": 98.08, "tradeCI": [97.8, 98.4], "cov": 98.0, "nTrade": 7905, "brier": 0.0193, "ll": 0.0632, "thr": {"0.6": {"win": 98.1, "cov": 98.0}, "0.7": {"win": 98.8, "cov": 96.2}, "0.8": {"win": 99.2, "cov": 94.2}, "0.9": {"win": 99.7, "cov": 90.7}}}, "v3": {"acc": 97.64, "accCI": [97.3, 98.0], "trade": 98.31, "tradeCI": [98.0, 98.6], "cov": 98.2, "nTrade": 7922, "brier": 0.0179, "ll": 0.0589, "thr": {"0.6": {"win": 98.3, "cov": 98.2}, "0.7": {"win": 98.8, "cov": 96.3}, "0.8": {"win": 99.3, "cov": 94.2}, "0.9": {"win": 99.7, "cov": 90.8}, "0.60": {"win": 98.3, "cov": 98.2}, "0.65": {"win": 98.6, "cov": 97.3}, "0.70": {"win": 98.8, "cov": 96.3}, "0.75": {"win": 99.1, "cov": 95.2}, "0.80": {"win": 99.3, "cov": 94.2}}}, "n": 8064, "flipsWon": 51, "flipsLost": 23, "diff": 0.35, "diffCI": [0.14, 0.56], "trainAcc": {"v2": 96.74, "v3": 96.99}}, "60": {"v2": {"acc": 92.13, "accCI": [91.5, 92.7], "trade": 94.12, "tradeCI": [93.6, 94.6], "cov": 94.6, "nTrade": 7631, "brier": 0.0558, "ll": 0.1799, "thr": {"0.6": {"win": 94.1, "cov": 94.6}, "0.7": {"win": 95.6, "cov": 89.6}, "0.8": {"win": 97.5, "cov": 83.0}, "0.9": {"win": 98.7, "cov": 74.5}}}, "v3": {"acc": 92.13, "accCI": [91.5, 92.7], "trade": 94.23, "tradeCI": [93.7, 94.7], "cov": 94.6, "nTrade": 7631, "brier": 0.0557, "ll": 0.1793, "thr": {"0.6": {"win": 94.2, "cov": 94.6}, "0.7": {"win": 95.8, "cov": 89.1}, "0.8": {"win": 97.7, "cov": 82.5}, "0.9": {"win": 98.9, "cov": 73.6}, "0.60": {"win": 94.2, "cov": 94.6}, "0.65": {"win": 95.0, "cov": 92.1}, "0.70": {"win": 95.8, "cov": 89.1}, "0.75": {"win": 97.0, "cov": 85.8}, "0.80": {"win": 97.7, "cov": 82.5}}}, "n": 8064, "flipsWon": 34, "flipsLost": 34, "diff": 0.0, "diffCI": [-0.2, 0.2], "trainAcc": {"v2": 91.89, "v3": 92.17}}, "120": {"v2": {"acc": 83.93, "accCI": [83.1, 84.7], "trade": 87.37, "tradeCI": [86.6, 88.1], "cov": 88.5, "nTrade": 7139, "brier": 0.1144, "ll": 0.3603, "thr": {"0.6": {"win": 87.4, "cov": 88.5}, "0.7": {"win": 90.3, "cov": 76.5}, "0.8": {"win": 93.9, "cov": 63.5}, "0.9": {"win": 96.6, "cov": 47.3}}}, "v3": {"acc": 83.99, "accCI": [83.2, 84.8], "trade": 87.53, "tradeCI": [86.7, 88.3], "cov": 87.7, "nTrade": 7071, "brier": 0.1147, "ll": 0.3601, "thr": {"0.6": {"win": 87.5, "cov": 87.7}, "0.7": {"win": 90.8, "cov": 74.7}, "0.8": {"win": 94.4, "cov": 60.7}, "0.9": {"win": 97.1, "cov": 43.6}, "0.60": {"win": 87.5, "cov": 87.7}, "0.65": {"win": 89.1, "cov": 81.6}, "0.70": {"win": 90.8, "cov": 74.7}, "0.75": {"win": 92.6, "cov": 68.0}, "0.80": {"win": 94.4, "cov": 60.7}}}, "n": 8064, "flipsWon": 45, "flipsLost": 40, "diff": 0.06, "diffCI": [-0.16, 0.29], "trainAcc": {"v2": 82.51, "v3": 82.75}}, "180": {"v2": {"acc": 77.08, "accCI": [76.2, 78.0], "trade": 81.57, "tradeCI": [80.6, 82.5], "cov": 82.3, "nTrade": 6640, "brier": 0.1575, "ll": 0.4798, "thr": {"0.6": {"win": 81.6, "cov": 82.3}, "0.7": {"win": 85.8, "cov": 64.6}, "0.8": {"win": 90.2, "cov": 46.7}, "0.9": {"win": 93.6, "cov": 27.5}}}, "v3": {"acc": 76.93, "accCI": [76.0, 77.8], "trade": 81.89, "tradeCI": [80.9, 82.8], "cov": 80.4, "nTrade": 6487, "brier": 0.1575, "ll": 0.4789, "thr": {"0.6": {"win": 81.9, "cov": 80.4}, "0.7": {"win": 86.5, "cov": 61.3}, "0.8": {"win": 91.0, "cov": 42.9}, "0.9": {"win": 94.6, "cov": 23.3}, "0.60": {"win": 81.9, "cov": 80.4}, "0.65": {"win": 83.8, "cov": 71.1}, "0.70": {"win": 86.5, "cov": 61.3}, "0.75": {"win": 89.0, "cov": 52.5}, "0.80": {"win": 91.0, "cov": 42.9}}}, "n": 8064, "flipsWon": 51, "flipsLost": 63, "diff": -0.15, "diffCI": [-0.41, 0.11], "trainAcc": {"v2": 75.58, "v3": 75.81}}, "240": {"v2": {"acc": 69.38, "accCI": [68.4, 70.4], "trade": 74.68, "tradeCI": [73.5, 75.8], "cov": 71.7, "nTrade": 5778, "brier": 0.1991, "ll": 0.5822, "thr": {"0.6": {"win": 74.7, "cov": 71.7}, "0.7": {"win": 80.1, "cov": 46.6}, "0.8": {"win": 85.2, "cov": 25.3}, "0.9": {"win": 91.8, "cov": 9.2}}}, "v3": {"acc": 69.38, "accCI": [68.4, 70.4], "trade": 75.2, "tradeCI": [74.0, 76.3], "cov": 68.8, "nTrade": 5548, "brier": 0.1989, "ll": 0.581, "thr": {"0.6": {"win": 75.2, "cov": 68.8}, "0.7": {"win": 81.5, "cov": 42.3}, "0.8": {"win": 86.4, "cov": 21.3}, "0.9": {"win": 92.6, "cov": 6.7}, "0.60": {"win": 75.2, "cov": 68.8}, "0.65": {"win": 78.8, "cov": 54.3}, "0.70": {"win": 81.5, "cov": 42.3}, "0.75": {"win": 84.0, "cov": 30.6}, "0.80": {"win": 86.4, "cov": 21.3}}}, "n": 8064, "flipsWon": 0, "flipsLost": 0, "diff": 0.0, "diffCI": [0.0, 0.0], "trainAcc": {"v2": 68.73, "v3": 68.73}}}, "note": "Honest summary: from 4:00 to 1:00 left, v3 and v2 make the same call almost every round. 30+ extra signals (momentum at 10 s\u20131 h, VWAP/EMA trend, volatility regime, taker flow, previous-round streaks, path through the target, time of day, Polymarket odds) gave no out-of-sample win-rate gain, and extra NO-TRADE filters did worse than simply requiring higher confidence. The real gains are in the last 30 s, from modelling Chainlink\u2019s ~3 s lag and basis drift. Win rate rises mainly by scanning later; see the confidence table for the trade-off.", "lookup": {"10": [{"lo": 0.5, "hi": 0.55, "n": 20, "win": 80.0}, {"lo": 0.55, "hi": 0.6, "n": 35, "win": 65.7}, {"lo": 0.6, "hi": 0.65, "n": 36, "win": 63.9}, {"lo": 0.65, "hi": 0.7, "n": 35, "win": 62.9}, {"lo": 0.7, "hi": 0.8, "n": 82, "win": 81.7}, {"lo": 0.8, "hi": 0.9, "n": 112, "win": 92.0}, {"lo": 0.9, "hi": 0.95, "n": 90, "win": 92.2}, {"lo": 0.95, "hi": 1, "n": 7654, "win": 99.9}], "30": [{"lo": 0.5, "hi": 0.55, "n": 79, "win": 59.5}, {"lo": 0.55, "hi": 0.6, "n": 63, "win": 61.9}, {"lo": 0.6, "hi": 0.65, "n": 75, "win": 72.0}, {"lo": 0.65, "hi": 0.7, "n": 85, "win": 74.1}, {"lo": 0.7, "hi": 0.8, "n": 167, "win": 76.6}, {"lo": 0.8, "hi": 0.9, "n": 273, "win": 87.9}, {"lo": 0.9, "hi": 0.95, "n": 206, "win": 95.6}, {"lo": 0.95, "hi": 1, "n": 7116, "win": 99.9}], "60": [{"lo": 0.5, "hi": 0.55, "n": 218, "win": 51.8}, {"lo": 0.55, "hi": 0.6, "n": 215, "win": 58.1}, {"lo": 0.6, "hi": 0.65, "n": 202, "win": 67.8}, {"lo": 0.65, "hi": 0.7, "n": 240, "win": 68.8}, {"lo": 0.7, "hi": 0.8, "n": 539, "win": 72.9}, {"lo": 0.8, "hi": 0.9, "n": 711, "win": 87.6}, {"lo": 0.9, "hi": 0.95, "n": 570, "win": 94.0}, {"lo": 0.95, "hi": 1, "n": 5369, "win": 99.4}], "120": [{"lo": 0.5, "hi": 0.55, "n": 519, "win": 56.8}, {"lo": 0.55, "hi": 0.6, "n": 474, "win": 61.0}, {"lo": 0.6, "hi": 0.65, "n": 491, "win": 65.8}, {"lo": 0.65, "hi": 0.7, "n": 560, "win": 71.8}, {"lo": 0.7, "hi": 0.8, "n": 1128, "win": 75.1}, {"lo": 0.8, "hi": 0.9, "n": 1376, "win": 87.4}, {"lo": 0.9, "hi": 0.95, "n": 917, "win": 94.0}, {"lo": 0.95, "hi": 1, "n": 2599, "win": 98.2}], "180": [{"lo": 0.5, "hi": 0.55, "n": 800, "win": 52.5}, {"lo": 0.55, "hi": 0.6, "n": 777, "win": 60.7}, {"lo": 0.6, "hi": 0.65, "n": 750, "win": 67.1}, {"lo": 0.65, "hi": 0.7, "n": 792, "win": 67.0}, {"lo": 0.7, "hi": 0.8, "n": 1486, "win": 76.0}, {"lo": 0.8, "hi": 0.9, "n": 1581, "win": 86.8}, {"lo": 0.9, "hi": 0.95, "n": 785, "win": 91.1}, {"lo": 0.95, "hi": 1, "n": 1093, "win": 97.2}], "240": [{"lo": 0.5, "hi": 0.55, "n": 1368, "win": 55.2}, {"lo": 0.55, "hi": 0.6, "n": 1148, "win": 58.2}, {"lo": 0.6, "hi": 0.65, "n": 1168, "win": 61.7}, {"lo": 0.65, "hi": 0.7, "n": 970, "win": 69.4}, {"lo": 0.7, "hi": 0.8, "n": 1692, "win": 76.5}, {"lo": 0.8, "hi": 0.9, "n": 1176, "win": 83.5}, {"lo": 0.9, "hi": 0.95, "n": 311, "win": 89.7}, {"lo": 0.95, "hi": 1, "n": 231, "win": 96.5}]}, "deep": {"holdout": {"n": 2875, "frm": 1795305300, "to": 1796169000, "v3": {"n": 2875, "acc": 69.04, "ci": [67.3, 70.7], "trade": 74.67, "cov": 69.1}, "best": {"n": 2875, "acc": 69.11, "ci": [67.4, 70.8], "trade": 74.31, "cov": 72.7}, "flips": [44, 42]}, "walk": {"n": 8035, "v3": 69.14, "best": 68.91, "drift": 69.22}, "pseudo": 267459, "tested": ["Binance perp: perp\u2212spot basis & its change, perp taker flow (1\u201315 min), perp/spot volume", "Open interest change, top-trader & global long/short ratios (taker ratio leaked future data in the raw file \u2014 removed)", "Futures order-book depth imbalance at \u00b10.2/1/2/5%", "ETH & SOL moves and their lead over BTC (10 s\u20135 min)", "BTC momentum 10 s\u20131 h, VWAP/EMA trend, volatility regime, trade intensity, taker flow", "Path in the first minute (high/low vs target, time above), target vs pre-round price, time of day"], "ceiling": [[0, 0], [0.05, 0.14], [0.1, 0.35], [0.15, 0.55], [0.2, 1.2], [0.3, 2.4]], "bestCorr": 0.05}, "cutoffs": {"n": 8064, "frm": 1793748900, "to": 1796169300, "note": "Walk-forward test on the same 8,064 real Polymarket rounds as the table above (Nov 3 \u2192 Dec 1). Win rate = UP/DOWN call vs Polymarket\u2019s result, among rounds where confidence was at least the cutoff. Coverage = share of all rounds that qualified.", "byTime": {"10": {"0.60": {"win": 99.2, "cov": 99.3, "n": 8009, "N": 8064, "nWin": 7948}, "0.65": {"win": 99.4, "cov": 98.9, "n": 7973, "N": 8064, "nWin": 7925}, "0.70": {"win": 99.6, "cov": 98.4, "n": 7938, "N": 8064, "nWin": 7903}, "0.75": {"win": 99.7, "cov": 98.0, "n": 7901, "N": 8064, "nWin": 7874}, "0.80": {"win": 99.7, "cov": 97.4, "n": 7856, "N": 8064, "nWin": 7836}}, "30": {"0.60": {"win": 98.3, "cov": 98.2, "n": 7922, "N": 8064, "nWin": 7788}, "0.65": {"win": 98.6, "cov": 97.3, "n": 7847, "N": 8064, "nWin": 7734}, "0.70": {"win": 98.8, "cov": 96.3, "n": 7762, "N": 8064, "nWin": 7671}, "0.75": {"win": 99.1, "cov": 95.2, "n": 7680, "N": 8064, "nWin": 7611}, "0.80": {"win": 99.3, "cov": 94.2, "n": 7595, "N": 8064, "nWin": 7543}}, "60": {"0.60": {"win": 94.2, "cov": 94.6, "n": 7631, "N": 8064, "nWin": 7191}, "0.65": {"win": 95.0, "cov": 92.1, "n": 7429, "N": 8064, "nWin": 7054}, "0.70": {"win": 95.8, "cov": 89.1, "n": 7189, "N": 8064, "nWin": 6889}, "0.75": {"win": 97.0, "cov": 85.8, "n": 6918, "N": 8064, "nWin": 6708}, "0.80": {"win": 97.7, "cov": 82.5, "n": 6650, "N": 8064, "nWin": 6496}}, "120": {"0.60": {"win": 87.5, "cov": 87.7, "n": 7071, "N": 8064, "nWin": 6189}, "0.65": {"win": 89.1, "cov": 81.6, "n": 6580, "N": 8064, "nWin": 5866}, "0.70": {"win": 90.8, "cov": 74.7, "n": 6020, "N": 8064, "nWin": 5464}, "0.75": {"win": 92.6, "cov": 68.0, "n": 5482, "N": 8064, "nWin": 5074}, "0.80": {"win": 94.4, "cov": 60.7, "n": 4892, "N": 8064, "nWin": 4617}}, "180": {"0.60": {"win": 81.9, "cov": 80.4, "n": 6487, "N": 8064, "nWin": 5312}, "0.65": {"win": 83.8, "cov": 71.1, "n": 5737, "N": 8064, "nWin": 4809}, "0.70": {"win": 86.5, "cov": 61.3, "n": 4945, "N": 8064, "nWin": 4278}, "0.75": {"win": 89.0, "cov": 52.5, "n": 4231, "N": 8064, "nWin": 3766}, "0.80": {"win": 91.0, "cov": 42.9, "n": 3459, "N": 8064, "nWin": 3149}}, "240": {"0.60": {"win": 75.2, "cov": 68.8, "n": 5548, "N": 8064, "nWin": 4172}, "0.65": {"win": 78.8, "cov": 54.3, "n": 4380, "N": 8064, "nWin": 3451}, "0.70": {"win": 81.5, "cov": 42.3, "n": 3410, "N": 8064, "nWin": 2778}, "0.75": {"win": 84.0, "cov": 30.6, "n": 2466, "N": 8064, "nWin": 2071}, "0.80": {"win": 86.4, "cov": 21.3, "n": 1718, "N": 8064, "nWin": 1484}}}}};</script>
 <script>
 "use strict";
 /* ===================== helpers ===================== */
@@ -359,9 +407,11 @@ const roundStartOf=ms=>Math.floor(ms/ROUND_MS)*ROUND_MS;
 
 /* ===================== settings / storage ===================== */
 const LS='btc5min.v1';
-let store={history:[],settings:{src:'auto',auto:'off',sound:false,notify:false,keepLock:false,upC:'',dnC:'',trust:100,tf:60}};
-try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){store.history=s.history||[];Object.assign(store.settings,s.settings||{})}}catch(e){}
+let store={history:[],tally:[],settings:{src:'auto',auto:'off',sound:false,notify:false,keepLock:false,upC:'',dnC:'',trust:100,tf:60,cutoff:0.60}};
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){store.history=s.history||[];store.tally=Array.isArray(s.tally)?s.tally:[];Object.assign(store.settings,s.settings||{})}}catch(e){}
 if(!store.settings.v2){store.settings.v2=1;store.settings.trust=100;}
+if(!(+store.settings.cutoff>=0.60&&+store.settings.cutoff<=0.80)) store.settings.cutoff=0.60;
+if(!Array.isArray(store.tally)) store.tally=[];
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
 
 /* ===================== clock sync ===================== */
@@ -653,7 +703,10 @@ async function pmRecent(){
 let pmPendBusy=0;
 async function pmResolvePending(noFetch){
   // scans whose round has ended: resolve with Polymarket's own finalPrice
-  const nowS=serverNow(); const need=[...new Set(store.history.filter(h=>h.res==null&&h.round+ROUND_MS<=nowS).map(h=>h.round))];
+  const nowS=serverNow(); const need=[...new Set([
+    ...store.history.filter(h=>h.res==null&&h.round+ROUND_MS<=nowS).map(h=>h.round),
+    ...store.tally.filter(r=>r.start+ROUND_MS<=nowS&&(r.res==null||r.rsrc!=='Polymarket')&&(r.auto4||r.scan)).map(r=>r.start)
+  ])];
   for(const st of need){
     const f=PM.finals[st]; if(f&&f.final!=null){ resolveScans(st,f.final,'Polymarket'); continue }
     if(noFetch||Date.now()-pmPendBusy<4000) continue; pmPendBusy=Date.now();
@@ -670,7 +723,7 @@ function onPrevFinal(prevStart,final){
   if(est&&est.ptb!=null){ const res=final>=est.ptb?'UP':'DOWN';
     $('lastRes').innerHTML='Last round (Polymarket): <b class="'+(res==='UP'?'up':'down')+'">'+res+'</b> '+sgn(final-est.ptb)+' ('+money(est.ptb)+' → '+money(final)+')'+(est.final!=null?'<br><span class="mut">our live estimate of the final: '+money(est.final)+' (error '+sgn(est.final-final)+')</span>':'');
     roundEndAlert(res,est.ptb,final); }
-  drawRounds(); renderHistory();
+  drawRounds(); renderHistory(); renderTally();
 }
 function pmStatusUI(){
   const el=$('pmStat'); if(!el) return;
@@ -724,7 +777,18 @@ $('keepLock').onchange=e=>{store.settings.keepLock=e.target.checked;save()};
 const BT=window.__BACKTEST__||null;
 const PRM=(BT&&BT.params)||BTCModel.P0, PRM_MKT=(BT&&BT.paramsMkt)||null;
 const USE_MKT=!!(BT&&BT.useMarketBlend);
-const NO_TRADE=(BT&&BT.noTrade)||0.6;
+const CUTS=[0.60,0.65,0.70,0.75,0.80];
+function cutoff(){ const x=Math.round((+store.settings.cutoff||0.6)*100)/100; return CUTS.includes(x)?x:0.60 }
+function nearestBucket(tLeft){ const ks=[240,180,120,60,30,10]; let b=ks[0],d=1e9; for(const k of ks){ const ad=Math.abs((tLeft==null?240:tLeft)-k); if(ad<d){d=ad;b=k} } return (tLeft==null||tLeft>240)?240:b }
+function cutStat(T,thr){ const C=BT&&BT.cutoffs, row=C&&C.byTime&& (C.byTime[T]||C.byTime[String(T)]); return row&&(row[thr.toFixed(2)]||row[String(thr)]) }
+function renderCutoffHint(){
+  const el=$('cutHint'); if(!el||!BT||!BT.cutoffs) return;
+  const T=nearestBucket(liveM?liveM.tLeft: (R.end? (R.end-serverNow())/1000 : 240));
+  const cur=cutoff(); const C=BT.cutoffs;
+  const bits=CUTS.map(th=>{ const s=cutStat(T,th); if(!s) return ''; const on=Math.abs(th-cur)<1e-9;
+    return '<span class="'+(on?'on':'')+'">'+(on?'<b class="on">':'')+(th*100).toFixed(0)+'%: '+s.win.toFixed(1)+'% wins on '+s.cov.toFixed(0)+'% of rounds'+(on?'</b>':'')+'</span>' }).filter(Boolean);
+  el.innerHTML='At ~'+mmss(T)+' left in the '+C.n.toLocaleString()+'-round walk-forward test (Nov 3 → Dec 1): '+bits.join(' · ')+'.';
+}
 /* v3: Chainlink lags the exchange by ~3 s (backtest: rms of the reconstructed final $4.1 -> $2.4 on Coinbase),
    and the exchange->Chainlink basis mean-reverts toward its recent level (shrink 0.4 toward the last 3 rounds). */
 const V3=Object.assign({lag:3,beta:0.4,fromT:210},(BT&&BT.v3)||{});
@@ -757,7 +821,7 @@ function computeModel(){
   // price level of the (estimated) final at which the call flips
   const z=base.z;
   return {now,T,tLeft,S,K,ti,basis:b,sig,v,mean:base.mean,sd:base.sd,pModel:base.pModel,pMkt,p,blended,call:p>=0.5?'UP':'DOWN',conf:Math.max(p,1-p),
-    A,mom60,flow,nFlow:n,resNow,exch:D.price,z,v3on,Te,noTrade:Math.max(p,1-p)<NO_TRADE};
+    A,mom60,flow,nFlow:n,resNow,exch:D.price,z,v3on,Te,noTrade:Math.max(p,1-p)<cutoff()};
 }
 // Polymarket taker fee: fee = C * 0.05 * p * (1-p)  (docs.polymarket.com/trading/fees)
 const feePS=x=>0.05*x*(1-x);
@@ -785,7 +849,7 @@ function renderScan(m,auto){
   $('scanOut').innerHTML=
    '<div class="call '+(m.noTrade?'nt':(up?'up':'down'))+'"><div><div class="mut" style="font-size:11px;letter-spacing:1px">'+(auto?'AUTO-SCAN':'SCAN')+(m.noTrade?' · LOW EDGE — NO TRADE':'')+'</div><div class="big">'+(m.noTrade?'<span class="ntxt">NO TRADE</span><div style="font-size:18px;margin-top:4px" class="'+(up?'up':'down')+'">lean '+(up?'▲ UP':'▼ DOWN')+'</div>':(up?'▲ UP':'▼ DOWN'))+'</div></div>'+
    '<div class="meta"><div class="mut" style="font-size:11px">TIME LEFT AT SCAN</div><b class="mono">'+mmss(m.tLeft)+'</b><div class="mut" style="font-size:11px;margin-top:6px">CONFIDENCE</div><b class="mono">'+(m.conf*100).toFixed(1)+'%</b></div></div>'+
-   (be?'<div class="entry '+(be.ok?'go':'')+'">'+(be.ok?'🎯 BEST ENTRY: buy <b>'+be.side+'</b> at ≤ '+(be.maxPx*100).toFixed(1)+'¢ (ask now '+(be.ask*100).toFixed(1)+'¢, edge '+(be.ev*100>=0?'+':'')+(be.ev*100).toFixed(1)+'¢/share after fee)':'No entry: best edge '+(be.ev*100>=0?'+':'')+(be.ev*100).toFixed(1)+'¢/share on '+be.side+' at '+(be.ask*100).toFixed(1)+'¢ (needs ≥ +3¢ and confidence ≥ '+(NO_TRADE*100).toFixed(0)+'%)')+'</div>':'')+
+   (be?'<div class="entry '+(be.ok?'go':'')+'">'+(be.ok?'🎯 BEST ENTRY: buy <b>'+be.side+'</b> at ≤ '+(be.maxPx*100).toFixed(1)+'¢ (ask now '+(be.ask*100).toFixed(1)+'¢, edge '+(be.ev*100>=0?'+':'')+(be.ev*100).toFixed(1)+'¢/share after fee)':'No entry: best edge '+(be.ev*100>=0?'+':'')+(be.ev*100).toFixed(1)+'¢/share on '+be.side+' at '+(be.ask*100).toFixed(1)+'¢ (needs ≥ +3¢ and confidence ≥ '+(cutoff()*100).toFixed(0)+'%)')+'</div>':'')+
    trackLine(m)+'<div class="mut" style="font-size:12px;margin:8px 0">Scanned '+fmtET(m.now,true)+' '+tzName(m.now,TZ)+'</div>'+
    '<table class="tbl"><thead><tr><th>Input</th><th>Reading</th><th class="r">Value</th></tr></thead><tbody>'+
    row('Target',m.ti.label,money(m.K))+
@@ -805,7 +869,7 @@ function recordScan(m,auto){
   store.history.unshift(rec); if(store.history.length>300) store.history.length=300; save(); renderHistory();
 }
 function doScan(auto){
-  const run=()=>{ const m=computeModel(); if(!m){toast('Waiting for price data…');return} lastScan=m; renderScan(m,auto); recordScan(m,auto); };
+  const run=()=>{ const m=computeModel(); if(!m){toast('Waiting for price data…');return} lastScan=m; renderScan(m,auto); recordScan(m,auto); if(!auto) recordManualTally(m); };
   if(auto){run();return}
   const sw=$('scanSweep'); sw.classList.remove('go');void sw.offsetWidth;sw.classList.add('go'); $('scanBtn').disabled=true; $('scanBtn').textContent='Scanning…';
   setTimeout(()=>{sw.classList.remove('go');run();$('scanBtn').disabled=false;$('scanBtn').textContent='🔍 SCAN — Up or Down?'},600);
@@ -822,11 +886,88 @@ function autoTick(){
 }
 $('autoSel').onchange=e=>{store.settings.auto=e.target.value;lastAuto=0;save()};
 
+/* ===================== live tally (auto 4:00 call + latest manual SCAN) ===================== */
+const TALLY_AUTO_HI=250, TALLY_AUTO_LO=210; // ~4:10 to 3:30 left — "about 4:00"; skip if we wake later
+function tallyGet(st){ return store.tally.find(r=>r.start===st) }
+function tallyEnsure(st){
+  let r=tallyGet(st); if(r) return r;
+  r={start:st,auto4:null,scan:null,res:null,close:null,rsrc:null};
+  store.tally.push(r); store.tally.sort((a,b)=>a.start-b.start);
+  if(store.tally.length>500) store.tally.splice(0,store.tally.length-500);
+  return r;
+}
+function snapFrom(m,kind){
+  return {kind,ts:m.now,left:m.tLeft,call:m.call,p:m.p,conf:m.conf,nt:m.conf<cutoff(),price:m.S,target:m.K,tsrc:m.ti&&m.ti.src,custom:m.ti&&m.ti.src==='custom'};
+}
+function maybeSnap4(m){
+  if(!m||!R.start) return;
+  if(m.ti&&m.ti.src==='custom') return; // official 4:00 record is vs Polymarket's line only
+  const left=m.tLeft; if(left>TALLY_AUTO_HI||left<TALLY_AUTO_LO) return;
+  const rec=tallyEnsure(R.start);
+  if(rec.auto4) return; // already saved this round (survives reload)
+  rec.auto4=snapFrom(m,'auto4'); save(); renderTally();
+}
+function recordManualTally(m){
+  if(!m||!R.start) return;
+  const rec=tallyEnsure(R.start);
+  rec.scan=snapFrom(m,'scan'); save(); renderTally();
+}
+function gradeTally(st,closePrice,src){
+  const rec=tallyGet(st); if(!rec) return false;
+  if(rec.res!=null&&rec.rsrc==='Polymarket'&&src!=='Polymarket') return false;
+  let res=null, close=closePrice, rsrc=src||'estimate';
+  const f=PM.finals[st];
+  if(src==='Polymarket'&&f&&f.ptb!=null){ close=(f.final!=null?f.final:closePrice); res=close>=f.ptb?'UP':'DOWN'; rsrc='Polymarket'; }
+  else {
+    const tgt=(f&&f.ptb!=null)?f.ptb:((rec.auto4&&rec.auto4.target)!=null?rec.auto4.target:(rec.scan&&rec.scan.target));
+    if(close==null||tgt==null) return false;
+    res=close>=tgt?'UP':'DOWN'; rsrc=src||'estimate';
+  }
+  if(rec.res===res&&rec.close===close&&rec.rsrc===rsrc) return false;
+  rec.res=res; rec.close=close; rec.rsrc=rsrc; return true;
+}
+function gradeOf(call,rec,thr){
+  if(!call||!rec||rec.res==null) return 'pend';
+  if(call.conf<thr) return 'skip';
+  return rec.res===call.call?'W':'L';
+}
+function tallyStats(key,thr){
+  const rows=store.tally.filter(r=>r[key]);
+  const graded=rows.filter(r=>r.res!=null);
+  const traded=graded.filter(r=>r[key].conf>=thr);
+  const wins=traded.filter(r=>r.res===r[key].call);
+  return {n:graded.length, nTrade:traded.length, wins:wins.length, skipped:graded.length-traded.length, pending:rows.length-graded.length};
+}
+function fmtRec(s){ return s.nTrade? (s.wins/s.nTrade*100).toFixed(0)+'%' : '—' }
+function renderTally(){
+  if(!$('tallyAll')) return;
+  const thr=cutoff(); $('tallyCutLbl').textContent='AT YOUR '+(thr*100).toFixed(0)+'% CUTOFF';
+  const a=tallyStats('auto4',0.5);       // every 4:00 lean, including below 60%
+  const c=tallyStats('auto4',thr);        // 4:00 calls at/above the chosen cutoff
+  const m=tallyStats('scan',thr);
+  $('tallyAll').textContent=fmtRec(a); $('tallyAllN').textContent=a.nTrade?a.wins+' / '+a.nTrade+' correct (all 4:00 leans)'+(a.pending?'; '+a.pending+' pending':''): (a.pending?a.pending+' pending':'no 4:00 calls yet');
+  $('tallyCut').textContent=fmtRec(c); $('tallyCutN').textContent=c.nTrade?c.wins+' / '+c.nTrade+' correct · '+c.skipped+' skipped':(c.skipped?c.skipped+' skipped, none traded yet':'no TRADE calls at this cutoff yet');
+  $('tallyScan').textContent=fmtRec(m); $('tallyScanN').textContent=m.nTrade?m.wins+' / '+m.nTrade+' correct · '+m.skipped+' skipped':(m.n? 'no TRADE scans at this cutoff' : 'no manual scans yet');
+  const last=store.tally.filter(r=>r.auto4).slice(-20);
+  $('tallyStrip').innerHTML=last.length?last.map(r=>{
+    const g=gradeOf(r.auto4,r,thr);
+    const cls=g==='W'?'w':g==='L'?'l':g==='skip'?'s':'pend';
+    const prov=r.rsrc==='estimate'&&(g==='W'||g==='L')?' prov':'';
+    const title=fmtET(r.start)+' 4:00 '+(r.auto4.call||'')+' '+(r.auto4.conf*100).toFixed(1)+'%'+(r.res?' → '+r.res+(r.rsrc==='Polymarket'?' (Polymarket)':' (provisional)'):' (pending)');
+    return '<i class="'+cls+prov+'" title="'+title+'">'+(g==='W'?'W':g==='L'?'L':g==='skip'?'S':'·')+'</i>';
+  }).join(''):'<span class="mut">No 4:00 calls recorded yet. Leave the page open; the call is saved automatically around 4:00 left.</span>';
+}
+function clearTally(){
+  if(!confirm('Reset the live record (4:00 calls and graded results)? Scan history is kept.')) return;
+  store.tally=[]; save(); renderTally();
+}
+
 /* ===================== resolving & history ===================== */
 function resolveScans(roundStart,closePrice,src){
   let ch=false;
   store.history.forEach(h=>{ if(h.round===roundStart&&(h.res==null||(h.rsrc==='estimate'&&src==='Polymarket'))){ h.close=closePrice; h.res=closePrice>=h.target?'UP':'DOWN'; h.hit=h.res===h.call; h.rsrc=src; ch=true } });
-  if(ch){save();renderHistory()}
+  const tch=gradeTally(roundStart,closePrice,src);
+  if(ch||tch){save();renderHistory();renderTally()}
 }
 function resolveStale(){ pmResolvePending() }
 function renderHistory(){
@@ -890,11 +1031,12 @@ function renderBacktest(){
   const keys=Object.keys(BT.byTime).map(Number).sort((a,b)=>b-a);
   const rows=keys.map(k=>{const r=BT.byTime[k], f=x=>x.toFixed(1)+'%';
     return '<tr><td class="mono">'+mmss(k)+'</td><td class="r mono">'+f(r.v2.acc)+'</td><td class="r mono"><b>'+f(r.v3.acc)+'</b></td><td class="r mono">'+(r.diff>=0?'+':'')+r.diff.toFixed(2)+' <span class="mut">['+r.diffCI[0].toFixed(2)+', '+r.diffCI[1].toFixed(2)+']</span></td><td class="r mono">'+f(r.v2.trade)+' <span class="mut">('+r.v2.cov.toFixed(0)+'%)</span></td><td class="r mono"><b>'+f(r.v3.trade)+'</b> <span class="mut">('+r.v3.cov.toFixed(0)+'%)</span></td></tr>'}).join('');
-  const thr=keys.map(k=>{const t=BT.byTime[k].v3.thr; return '<tr><td class="mono">'+mmss(k)+'</td>'+['0.6','0.7','0.8','0.9'].map(q=>'<td class="r mono">'+t[q].win.toFixed(1)+'% <span class="mut">('+t[q].cov.toFixed(0)+'%)</span></td>').join('')+'</tr>'}).join('');
+  const thrKeys=['0.60','0.65','0.70','0.75','0.80'];
+  const thr=keys.map(k=>{const t=BT.byTime[k].v3.thr; return '<tr><td class="mono">'+mmss(k)+'</td>'+thrKeys.map(q=>{const r=t[q]||t[q.replace(/0$/,'')]; return r?'<td class="r mono">'+r.win.toFixed(1)+'% <span class="mut">('+r.cov.toFixed(0)+'%)</span></td>':'<td class="r">—</td>'}).join('')+'</tr>'}).join('');
   el.innerHTML='<div class="mut" style="font-size:12px;margin-bottom:6px">Walk-forward test on <b>'+BT.testRounds.toLocaleString()+'</b> real Polymarket rounds ('+d(BT.testFrom)+' → '+d(BT.testTo)+'), parameters fixed using the '+BT.trainRounds.toLocaleString()+' rounds before ('+d(BT.trainFrom)+' →). Win rate = UP/DOWN call vs Polymarket’s result. Brackets: 95% CI of the v3 − v2 difference (points).</div>'+
    '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Left</th><th class="r">v2 win</th><th class="r">v3 win</th><th class="r">v3 − v2</th><th class="r">v2 TRADE (cover)</th><th class="r">v3 TRADE (cover)</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-   '<div class="mut" style="font-size:12px;margin:10px 0 4px">v3 win rate if you only trade above a confidence level (share of rounds that qualify):</div>'+
-   '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Left</th><th class="r">≥60% (app rule)</th><th class="r">≥70%</th><th class="r">≥80%</th><th class="r">≥90%</th></tr></thead><tbody>'+thr+'</tbody></table></div>'+
+   '<div class="mut" style="font-size:12px;margin:10px 0 4px">v3 win rate if you only trade above a confidence level (share of rounds that qualify). These are the numbers next to the NO TRADE selector:</div>'+
+   '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Left</th><th class="r">≥60% (default)</th><th class="r">≥65%</th><th class="r">≥70%</th><th class="r">≥75%</th><th class="r">≥80%</th></tr></thead><tbody>'+thr+'</tbody></table></div>'+
    '<div class="mut" style="font-size:12px;margin-top:6px">'+(BT.note||'')+'</div>'+deepDive();
 }
 function deepDive(){ const D=BT.deep; if(!D) return ''; const d=x=>new Date(x*1000).toLocaleDateString('en-CA',{timeZone:TZ,month:'short',day:'numeric'});
@@ -977,6 +1119,8 @@ function frame(){
     if(D.status==='live'&&D.srcKey){ const age=(performance.now()-D.lastTickLocal)/1000; $('connTxt').textContent='LIVE · '+SOURCES[D.srcKey].name+' WebSocket'+(age>6?' · last trade '+Math.round(age)+'s ago':''); }
     updateTargetUI();
     updateLive();
+    if(liveM) maybeSnap4(liveM);
+    renderCutoffHint();
   }
   autoTick();
 }
@@ -997,12 +1141,14 @@ function recover(force){
   const dead=!D.ws||D.ws.readyState!==1;
   if(force||stale||dead) connect(); else loadHistory(D.srcKey);
   chartReset=true; chartDirty=true; PM.lastFetch=0; PM.recentAt=0; pmLoop();
+  setTimeout(()=>{ if(liveM) maybeSnap4(liveM); renderTally(); }, 800);
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
   const away=hiddenAt?(Date.now()-hiddenAt):0; hiddenAt=0; recover(away>15000);
 });
 window.addEventListener('pageshow',e=>{ if(e.persisted) recover(true) });
+window.addEventListener('pagehide',()=>{ try{save()}catch(e){} });
 window.addEventListener('online',()=>recover(true));
 window.addEventListener('focus',()=>{ if(performance.now()-D.lastTickLocal>20000) recover(false) });
 /* clear message instead of hanging when network is blocked (e.g. chat-app file preview sandbox) */
@@ -1023,15 +1169,23 @@ setInterval(netCheck,2000);
   const S=store.settings;
   $('srcSel').value=S.src; $('autoSel').value=S.auto; $('sndChk').checked=!!S.sound; $('notChk').checked=!!S.notify&&('Notification' in window)&&Notification.permission==='granted'; $('keepLock').checked=!!S.keepLock;
   $('upC').value=S.upC||''; $('dnC').value=S.dnC||''; $('trust').value=S.trust; $('trustV').textContent=S.trust+'%'; $('tfSel').value=S.tf;
+  $('cutSel').value=cutoff().toFixed(2);
+  $('cutSel').onchange=e=>{ store.settings.cutoff=+e.target.value; save();
+    if(liveM){ liveM.noTrade=liveM.conf<cutoff(); updateLive(); }
+    if(lastScan){ lastScan.noTrade=lastScan.conf<cutoff(); renderScan(lastScan,false); }
+    renderCutoffHint(); renderTally(); };
+  $('clearTally').onclick=clearTally;
   $('srcSel').onchange=e=>{S.src=e.target.value;save();D.srcKey=e.target.value==='auto'?D.srcKey:null;connect()};
-  renderHistory();
+  renderHistory(); renderTally(); renderCutoffHint();
   initChart(); connect();
   await Promise.race([syncClock(2),new Promise(r=>setTimeout(r,5000))]);
   setInterval(()=>syncClock(4),30000); setTimeout(()=>syncClock(4),4000);
   const s0=roundStartOf(serverNow()); R.start=0; startRound(s0); // initial round (no finalize)
   setInterval(frame,100);
   setInterval(pmLoop,1000); renderBacktest(); pmStatusUI();
-  window.__btc5={D,R,PM,clock,store,computeModel,serverNow,effTarget,doScan,targetInfo,curBasis,exchTwap60,grid,candleAt}; // debug/test hook
+  // grade any tally rows left pending from a previous visit
+  pmResolvePending();
+  window.__btc5={D,R,PM,clock,store,computeModel,serverNow,effTarget,doScan,targetInfo,curBasis,exchTwap60,grid,candleAt,cutoff,maybeSnap4,tallyGet,tallyEnsure,renderTally,gradeTally,save}; // debug/test hook
 })();
 </script>
 </body>
