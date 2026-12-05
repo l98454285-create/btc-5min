@@ -70,3 +70,26 @@ The pick model is unchanged (v3). v5 adds tools so you can raise the win rate by
 - **Live record:** each round, the model’s call is saved automatically at about 4:00 left (and your latest manual SCAN). Graded against Polymarket’s result when it arrives, or provisionally against the estimated close. NO TRADE rounds are skipped and left out of the cutoff win rate. Reloading mid-round does not overwrite a call already saved. Last 20 rounds are shown as W / L / S.
 
 This is not financial advice.
+
+## v5 payout rule
+
+A high win rate is not a profit if you are buying at 75–80¢. The main signal is now **TRADE UP / TRADE DOWN / NO EDGE / NO TRADE**, using the live Polymarket ask and the taker fee (0.05·p·(1−p)):
+
+- TRADE only when confidence is at your cutoff **and** the best side has at least +3¢ of edge after fees.
+- Each side shows break-even win rate (ask + fee), the model’s probability, edge in cents, and expected profit per $1 staked.
+
+### Historical P&L (CLOB prices-history, aligned to the print time)
+
+Test window: same Nov 3–Dec 1 walk-forward set. The history is a mid (not the live ask, so a 0-spread is assumed — slightly optimistic) and is sparse (~6 prints/round, median ~43 s old at the 4:00 mark). The model is evaluated at the print’s timestamp so it is not using a later price against a stale mid.
+
+At **4:00 left** on 7,825 test rounds with a usable price:
+
+| Rule | Trades (coverage) | Win rate | ROI per $1 staked | Net P&L if $1/trade |
+|---|---|---|---|---|
+| Always take the lean | 7,825 (100%) | 63.3% | +8.7% | +$683 |
+| Lean only if confidence ≥ 60% | 3,816 (48.8%) | 71.2% | +13.4% | +$513 |
+| **Edge ≥ 3¢ after fees and confidence ≥ 60%** | **2,614 (33.4%)** | **67.1%** | **+19.9%** | **+$521** |
+
+The edge rule wins less often than “only take 60%+ leans” (67.1% vs 71.2%) but makes more per dollar, because it prefers the cheaper side. The same edge rule was +19.7% ROI/trade on the training window (not used to pick the 3¢ margin — that was already the app’s BEST ENTRY threshold). This is still not a live fill, and the missing bid-ask spread would eat some of that edge.
+
+This is not financial advice.
